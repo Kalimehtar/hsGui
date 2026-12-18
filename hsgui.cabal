@@ -1,0 +1,143 @@
+cabal-version: 3.0
+name: hsgui
+version: 0.1.0.0
+license: MIT
+license-file: LICENSE
+synopsis: GUI toolkit with Win32, Wayland and X11 backends and no non-OS C libraries
+description:
+  Imperative widget toolkit in the shape of GTK4 (measure, allocate, snapshot,
+  signals). Drawing is a software BGRA buffer. Windows presents it through GDI.
+  Linux presents it through a pure-Haskell Wayland client, or through the X11
+  protocol when Wayland does not connect. Fonts are rasterized from TrueType
+  outlines without FreeType.
+build-type: Simple
+tested-with: GHC ==9.10.3
+
+common warnings
+  ghc-options: -Wall
+  default-language: Haskell2010
+  default-extensions:
+    BangPatterns
+    LambdaCase
+    OverloadedStrings
+    ScopedTypeVariables
+
+library
+  import: warnings
+  hs-source-dirs: src
+  build-depends:
+      base >=4.18 && <5
+    , bytestring
+    , containers
+    , array
+    , directory
+    , filepath
+    , text
+  if os(windows)
+    build-depends: Win32
+    extra-libraries: comdlg32
+  exposed-modules:
+      GUI
+      GUI.Style
+      GUI.Types
+      GUI.Widget
+      GUI.Widget.Box
+      GUI.Widget.Grid
+      GUI.Widget.Button
+      GUI.Widget.Entry
+      GUI.Widget.Combo
+      GUI.Widget.Label
+      GUI.Widget.Notebook
+      GUI.Widget.Table
+      GUI.Widget.TextView
+      GUI.Widget.Tree
+      GUI.Widget.Window
+      GUI.Backend.Wayland.Wire
+      GUI.Backend.Wayland.Xkb
+      GUI.Image
+      GUI.Dialog
+      GUI.Form
+      GUI.Menu
+      GUI.Backend.DBus
+      GUI.Text.Font
+      GUI.Text.Ttf
+  other-modules:
+      GUI.Application
+      GUI.Dispatch
+      GUI.HostHooks
+      GUI.Modal
+      GUI.Platform
+      GUI.Render
+      GUI.Surface
+      GUI.Text.Layout
+      GUI.Text.Raster
+      GUI.Widget.Header
+  if os(windows)
+    other-modules: GUI.Backend.Win32
+  if os(linux)
+    other-modules:
+        GUI.Backend.Wayland
+        GUI.Backend.Wayland.Portal
+        GUI.Backend.Wayland.Protocol
+        GUI.Backend.Wayland.Socket
+        GUI.Backend.X11
+        GUI.Backend.X11.Proto
+
+executable hsgui-demo
+  import: warnings
+  hs-source-dirs: demo
+  main-is: Main.hs
+  build-depends:
+      base
+    , hsgui
+    , text
+  ghc-options: -threaded
+  if os(windows)
+    ghc-options: -optl-mwindows
+
+executable hsgui-tree
+  import: warnings
+  hs-source-dirs: demo
+  main-is: Tree.hs
+  build-depends:
+      base
+    , hsgui
+    , text
+  ghc-options: -threaded
+  if os(windows)
+    ghc-options: -optl-mwindows
+
+executable hsgui-table
+  import: warnings
+  hs-source-dirs: demo
+  main-is: Table.hs
+  build-depends:
+      base
+    , hsgui
+    , text
+  ghc-options: -threaded
+  if os(windows)
+    ghc-options: -optl-mwindows
+
+executable hsgui-editor
+  import: warnings
+  hs-source-dirs: demo
+  main-is: Editor.hs
+  build-depends:
+      base
+    , hsgui
+    , text
+  ghc-options: -threaded
+  if os(windows)
+    ghc-options: -optl-mwindows
+
+test-suite hsgui-test
+  import: warnings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: Main.hs
+  build-depends:
+      base
+    , bytestring
+    , hsgui
+    , text
